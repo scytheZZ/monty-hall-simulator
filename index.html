@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三门问题 · 概率实验</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="layout.css">
+<script defer src="simulator.js"></script>
+</head>
+<body data-theme="a">
+<main class="a-page interactive-page">
+  <header class="mast revised-mast">
+    <div>
+      <p class="eyebrow">概率实验</p>
+      <h1>三门问题<span>。</span></h1>
+      <p class="intro">门后只有一件奖品。主持人打开空门后，你会改变选择吗？</p>
+    </div>
+    <section class="batch-launch" aria-labelledby="batch-title">
+      <h2 id="batch-title">批量模拟</h2>
+      <form id="batch-form">
+        <label for="rounds">每种策略的局数</label>
+        <div class="launch-controls">
+          <input id="rounds" type="number" inputmode="numeric" min="1" max="100000" step="1" required value="100" aria-describedby="round-limit">
+          <button class="action primary" type="submit">运行模拟 <span aria-hidden="true">→</span></button>
+        </div>
+        <p id="round-limit">最多 100,000 局 · 1,000 局以内显示逐局图</p>
+        <p class="batch-door-count">使用试玩设置中的 <span id="batch-door-count">3</span> 扇门</p>
+      </form>
+    </section>
+  </header>
+
+  <section class="batch-result" id="batch-result" aria-labelledby="batch-result-title" hidden>
+    <header class="panel-heading">
+      <div><h2 id="batch-result-title" tabindex="-1">批量模拟结果</h2><p id="batch-summary"></p></div>
+      <button class="action secondary" type="button" id="hide-batch">关闭结果</button>
+    </header>
+    <div class="batch-comparison" id="batch-comparison"></div>
+    <div class="batch-detail" id="batch-detail" hidden>
+      <div class="detail-heading">
+        <h3>逐局结果</h3>
+        <div class="legend">
+          <span><i class="tile is-win" aria-hidden="true"></i>选中奖品</span>
+          <span><i class="tile" aria-hidden="true"></i>选中空门</span>
+        </div>
+      </div>
+      <div class="maps" id="batch-maps"></div>
+    </div>
+  </section>
+
+  <section class="a-lab" aria-labelledby="manual-title">
+    <div class="a-bar">
+      <h2 id="manual-title">手动试玩</h2>
+      <div class="door-setting">
+        <label for="door-count">门的数量</label>
+        <select id="door-count"></select>
+      </div>
+    </div>
+    <div class="turn" id="play"></div>
+  </section>
+
+  <section class="trial-stats stats-section" aria-labelledby="stats-title">
+    <header class="panel-heading">
+      <div><h2 id="stats-title">试玩胜率</h2><p id="stats-subtitle"></p></div>
+      <button class="action secondary" type="button" id="reset-stats">重置统计</button>
+    </header>
+    <table>
+      <thead><tr><th scope="col">策略</th><th scope="col">获胜 / 局数</th><th scope="col">实际胜率</th><th scope="col">理论胜率</th></tr></thead>
+      <tbody id="manual-stats"></tbody>
+    </table>
+    <p class="sr-only" role="status" id="stats-status"></p>
+  </section>
+</main>
+</body>
+</html>
