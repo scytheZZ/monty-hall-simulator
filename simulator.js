@@ -121,6 +121,54 @@ function renderRound() {
     <div class="actions">${actions}</div>`;
 }
 
+function celebrateWinningDoor() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const target = play.querySelector('.door-card.is-prize.is-final .door-art');
+  if (!target) return;
+
+  const firework = document.createElement('span');
+  firework.className = 'door-firework';
+  firework.setAttribute('aria-hidden', 'true');
+
+  const ring = document.createElement('i');
+  ring.className = 'firework-ring';
+  firework.append(ring);
+
+  const colors = ['#edb43c', '#eb7258', '#7258a6', '#2e9277', '#4887b7', '#f289a4'];
+  const spread = Math.min(178, Math.max(63, target.clientWidth * .96));
+  const ribbons = Array.from({ length: 36 }, (_, index) => {
+    const ribbon = document.createElement('i');
+    ribbon.style.width = `${4 + index % 4}px`;
+    ribbon.style.height = `${8 + (index * 5) % 12}px`;
+    ribbon.style.backgroundColor = colors[index % colors.length];
+    firework.append(ribbon);
+    return ribbon;
+  });
+  target.append(firework);
+
+  const animations = [ring.animate([
+    { transform: 'scale(.25)', opacity: 1 },
+    { transform: 'scale(2.3)', opacity: 0 }
+  ], { duration: 440, easing: 'ease-out', fill: 'both' })];
+
+  for (const [index, ribbon] of ribbons.entries()) {
+    const angle = Math.PI * index / (ribbons.length - 1);
+    const distance = spread * (.48 + ((index * 7) % 13) / 21);
+    const x = Math.cos(angle) * distance;
+    const height = 10 + Math.sin(angle) * distance * .83;
+    const spin = (135 + index * 14) * (index % 2 === 0 ? 1 : -1);
+    animations.push(ribbon.animate([
+      { transform: 'translate(0, 0) rotate(0deg) scale(.35)', opacity: 0, offset: 0 },
+      { opacity: 1, offset: .11 },
+      { transform: `translate(${x}px, ${-height}px) rotate(${spin * .55}deg)`, opacity: 1, offset: .53 },
+      { transform: `translate(${x * 1.32}px, ${42 - height * .24}px) rotate(${spin}deg)`, opacity: 0, offset: 1 }
+    ], { duration: 760 + index % 9 * 34, delay: index % 4 * 17, easing: 'cubic-bezier(.2,.57,.47,1)', fill: 'both' }));
+  }
+
+  Promise.allSettled(animations.map(animation => animation.finished)).then(() => firework.remove());
+}
+
 play.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
@@ -136,6 +184,7 @@ play.addEventListener('click', event => {
       finishRound(Number(button.dataset.door) === round.initial ? 'stay' : 'switch');
     }
     renderRound();
+    if (round.final === round.prize) celebrateWinningDoor();
   }
   document.querySelector('#turn-title').focus({ preventScroll: true });
 });

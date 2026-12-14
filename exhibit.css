@@ -1,0 +1,118 @@
+body[data-theme=a] {
+  --bg: #f7f6ef;
+  --ink: #172f28;
+  --muted: #4f675d;
+  --line: #d1dbd2;
+  --panel: #fffef8;
+  --accent: #195d49;
+  --accent-fg: #fff;
+  --soft: #e8efe5;
+  --door: #cefbdd;
+  --door-dark: #426f56;
+  --track: #e7ece3;
+  --prize-gold: #a46e28;
+  --prize-light: #fff2ce;
+}
+.interactive-page { max-width: 1200px; padding-top: 52px; }
+.revised-mast { grid-template-columns: minmax(0,1fr) minmax(250px,310px); gap: 30px; padding-bottom: 26px; margin-bottom: 22px; }
+.mast h1 { font-size: clamp(54px,8vw,106px); letter-spacing: -.08em; }
+.mast .intro { margin-top: 14px; }
+.batch-launch { padding: 16px 18px; box-shadow: 0 5px 14px #17352a08; }
+.launch-controls { margin: 6px 0; }
+.a-lab {
+  background: var(--panel);
+  border-radius: 16px;
+  box-shadow: 0 9px 27px #17352a08;
+}
+.a-bar { padding: 11px 20px; }
+.a-lab .turn { max-width: none; padding: 16px 24px 23px; gap: 14px; }
+.turn-copy h2 { font-size: clamp(22px,3vw,31px); }
+.progress li { padding-inline: 9px; }
+.interactive-page .doors {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 800px;
+  gap: 12px;
+  padding: 14px 16px 9px;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 5%,#f3f7ed,#e7eee3);
+  isolation: isolate;
+}
+.a-lab .door-card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding-top: 6px;
+}
+.a-lab button.door-card:hover, .a-lab button.door-card:focus-visible {
+  background: #fffef87a;
+  border-color: #a3bca9;
+}
+.a-lab .door-card.is-selected { background: #fffef8b8; border-color: #8daa96; }
+.door-art { position: relative; margin-bottom: 9px; }
+.door-frame {
+  width: 74%;
+  max-width: 148px;
+  aspect-ratio: .78;
+  border: clamp(4px,.65vw,8px) solid #466f58;
+  border-radius: 32% 32% 3px 3px / 22% 22% 3px 3px;
+  background: #284c3d;
+  box-shadow: 0 8px 13px #203f352e, inset 0 0 0 1px #a7b7a475;
+}
+.door-leaf {
+  border-color: #315c48;
+  border-radius: 32% 32% 1px 1px / 23% 23% 1px 1px;
+  background: linear-gradient(135deg,#729b7a,#45795d 65%,#38654d);
+}
+.door-leaf::before {
+  inset: 9% 10% 10%;
+  border-color: #c2d3b994;
+  border-radius: 32% 32% 1px 1px / 19% 19% 1px 1px;
+}
+.door-leaf::after {
+  width: 8%;
+  right: 12%;
+  top: 60%;
+  background: #f9d98a;
+  box-shadow: 0 0 0 1px #31503a40;
+}
+.door-number { top: 34%; color: #fffef4; font-family: Georgia,serif; font-size: clamp(17px,4vw,39px); }
+.door-interior { border-radius: inherit; color: #fffef8; }
+.a-lab .door-card.is-open:not(.is-final) .door-frame { opacity: .79; }
+.a-lab .door-card.is-final { border-color: #8daa96; background: #fffef8b8; }
+.a-lab .door-card.is-prize.is-final {
+  background: #fff2ce;
+  border-color: #c39146;
+}
+.is-prize.is-final .door-frame {
+  background: radial-gradient(ellipse at 66% 58%,#f7d68c,#78522f 75%);
+  border-color: var(--prize-gold);
+  box-shadow: 0 0 21px #d4a85480, 0 8px 13px #203f3523;
+}
+.is-prize.is-final .door-status { color: #6a461d; font-weight: 700; }
+.is-prize.is-final .door-interior { background: none; }
+.a-lab .actions { gap: 12px; }
+.a-lab .actions .action { min-width: 118px; }
+.stats-section { margin-top: 19px; }
+.door-firework { position: absolute; z-index: 2; top: 27%; left: 50%; width: 0; height: 0; pointer-events: none; }
+.door-firework > i { position: absolute; display: block; border-radius: 2px; pointer-events: none; }
+.door-firework > .firework-ring {
+  top: -19px;
+  left: -19px;
+  width: 38px;
+  height: 38px;
+  border: 2px solid #e6af4a;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #ffe2a0;
+}
+@media (max-width: 650px) {
+  .interactive-page { padding-top: 24px; }
+  .revised-mast { grid-template-columns: 1fr; gap: 13px; padding-bottom: 14px; margin-bottom: 12px; }
+  .mast .intro { margin-top: 8px; }
+  .batch-launch, .a-bar { padding: 9px 11px; }
+  .a-lab .turn { padding: 10px 8px 14px; gap: 10px; }
+  .interactive-page .doors { padding: 9px 5px 5px; gap: 4px; }
+  .a-lab .door-frame { width: 83%; max-width: 101px; }
+  .progress li { padding-inline: 5px; }
+  .a-lab .actions .action { min-width: 0; }
+}
