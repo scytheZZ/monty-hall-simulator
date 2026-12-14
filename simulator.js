@@ -19,6 +19,7 @@ const statsByDoorCount = new Map();
 
 let count = 3;
 let round;
+let winAudio;
 
 for (let total = count; total <= 12; total++) {
   doorCount.add(new Option(`${total} 扇门`, total));
@@ -121,6 +122,33 @@ function renderRound() {
     <div class="actions">${actions}</div>`;
 }
 
+async function playWinSound() {
+  const AudioContext = window.AudioContext ?? window.webkitAudioContext;
+  if (!AudioContext) return;
+
+  winAudio ??= new AudioContext();
+  if (winAudio.state !== 'running') await winAudio.resume();
+
+  const start = winAudio.currentTime;
+  const notes = [659.25, 880, 1046.5];
+  notes.forEach((frequency, index) => {
+    const onset = start + index * .065;
+    const end = onset + .17;
+    const tone = winAudio.createOscillator();
+    const envelope = winAudio.createGain();
+    tone.type = 'sine';
+    tone.frequency.value = frequency;
+    envelope.gain.setValueAtTime(0, onset);
+    envelope.gain.linearRampToValueAtTime(.065, onset + .012);
+    envelope.gain.exponentialRampToValueAtTime(.001, end);
+    tone.connect(envelope);
+    envelope.connect(winAudio.destination);
+    tone.start(onset);
+    tone.stop(end);
+    tone.onended = () => envelope.disconnect();
+  });
+}
+
 function celebrateWinningDoor() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -184,7 +212,11 @@ play.addEventListener('click', event => {
       finishRound(Number(button.dataset.door) === round.initial ? 'stay' : 'switch');
     }
     renderRound();
-    if (round.final === round.prize) celebrateWinningDoor();
+    if (round.final === round.prize) {
+      // Audio availability must not affect the round result.
+      playWinSound().catch(() => {});
+      celebrateWinningDoor();
+    }
   }
   document.querySelector('#turn-title').focus({ preventScroll: true });
 });
