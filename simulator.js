@@ -19,7 +19,7 @@ const statsByDoorCount = new Map();
 
 let count = 3;
 let round;
-let winAudio;
+let roundAudio;
 
 for (let total = count; total <= 12; total++) {
   doorCount.add(new Option(`${total} 扇门`, total));
@@ -94,7 +94,8 @@ function makeDoor(index) {
       <span class="door-leaf"></span><span class="door-interior">${revealsPrize ? '<i class="gift"></i>' : revealed ? '空' : ''}</span>
       <b class="door-number">${index + 1}</b>
     </span></span>
-    <span class="door-label">${index + 1} 号门</span><span class="door-status">${status}</span>
+    ${clickable ? '' : `<span class="sr-only">${index + 1} 号门，</span>`}
+    <span class="door-status">${status}</span>
   </${tag}>`;
 }
 
@@ -102,11 +103,13 @@ function renderRound() {
   const choosing = round.initial === null;
   const finished = round.final !== null;
   const win = finished && round.final === round.prize;
+  play.classList.toggle('is-loss', finished && !win);
   const stage = choosing ? 0 : finished ? 2 : 1;
-  const heading = ['先选一扇门', '坚持，还是换门？', win ? '你找到了奖品' : '这局选中了空门'][stage];
+  const heading = ['先选一扇门', '坚持，还是换门？', win ? '恭喜你，找到了奖品！' : '很遗憾，这局选中了空门...'][stage];
+  const openedDoors = count === 3 ? '一扇' : ` ${count - 2} 扇`;
   const detail = [
     `${count} 扇门中只有一扇藏着奖品。`,
-    `你选了 ${round.initial + 1} 号门。主持人打开了 ${count - 2} 扇空门。`,
+    `你选了 ${round.initial + 1} 号门。主持人打开了${openedDoors}空门。`,
     `你最终选了 ${round.final + 1} 号门。奖品在 ${round.prize + 1} 号门后。`
   ][stage];
   const actions = choosing ? '' : finished ?
@@ -122,27 +125,27 @@ function renderRound() {
     <div class="actions">${actions}</div>`;
 }
 
-async function playWinSound() {
+async function playResultSound(won) {
   const AudioContext = window.AudioContext ?? window.webkitAudioContext;
   if (!AudioContext) return;
 
-  winAudio ??= new AudioContext();
-  if (winAudio.state !== 'running') await winAudio.resume();
+  roundAudio ??= new AudioContext();
+  if (roundAudio.state !== 'running') await roundAudio.resume();
 
-  const start = winAudio.currentTime;
-  const notes = [659.25, 880, 1046.5];
+  const start = roundAudio.currentTime;
+  const notes = won ? [659.25, 880, 1046.5] : [440, 349.23, 293.66];
   notes.forEach((frequency, index) => {
-    const onset = start + index * .065;
-    const end = onset + .17;
-    const tone = winAudio.createOscillator();
-    const envelope = winAudio.createGain();
+    const onset = start + index * (won ? .065 : .095);
+    const end = onset + (won ? .17 : .2);
+    const tone = roundAudio.createOscillator();
+    const envelope = roundAudio.createGain();
     tone.type = 'sine';
     tone.frequency.value = frequency;
     envelope.gain.setValueAtTime(0, onset);
-    envelope.gain.linearRampToValueAtTime(.065, onset + .012);
+    envelope.gain.linearRampToValueAtTime(won ? .065 : .045, onset + .012);
     envelope.gain.exponentialRampToValueAtTime(.001, end);
     tone.connect(envelope);
-    envelope.connect(winAudio.destination);
+    envelope.connect(roundAudio.destination);
     tone.start(onset);
     tone.stop(end);
     tone.onended = () => envelope.disconnect();
@@ -212,10 +215,11 @@ play.addEventListener('click', event => {
       finishRound(Number(button.dataset.door) === round.initial ? 'stay' : 'switch');
     }
     renderRound();
-    if (round.final === round.prize) {
+    if (round.final !== null) {
+      const won = round.final === round.prize;
       // Audio availability must not affect the round result.
-      playWinSound().catch(() => {});
-      celebrateWinningDoor();
+      playResultSound(won).catch(() => {});
+      if (won) celebrateWinningDoor();
     }
   }
   document.querySelector('#turn-title').focus({ preventScroll: true });
